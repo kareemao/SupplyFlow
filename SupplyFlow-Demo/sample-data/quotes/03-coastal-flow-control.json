@@ -1,0 +1,33 @@
+{
+  "vendorId": "VND-1005",
+  "vendorName": "Coastal Flow Control (Pty) Ltd",
+  "rfqReference": "",
+  "currency": "ZAR",
+  "unitPrice": 12900,
+  "quantity": 50,
+  "deliveryCost": 9800,
+  "incoterm": "DAP Site",
+  "leadTimeDays": 42,
+  "paymentTermsDays": 60,
+  "validityDays": 90,
+  "warrantyMonths": 24,
+  "includesCertificates": true,
+  "specs": {
+    "valveType": "Gate",
+    "size": "DN100",
+    "pressureClass": "ASME 300",
+    "material": "Carbon steel (WCB)",
+    "endConnection": "Flanged RF",
+    "certificates": "EN 10204 3.1 + API 598 test"
+  },
+  "complianceDocs": [
+    "Business registration certificate",
+    "Tax compliance evidence",
+    "Bank confirmation letter (≤ 3 months)",
+    "Material test certificates / CoC",
+    "ISO 9001 certificate",
+    "Product data sheet"
+  ],
+  "conditions": ["Price escalation of 1% per month after validity"],
+  "notes": "SIMULATED test quotation 3 of 3 — premium price, long warranty, supplier diversity evidence outstanding."
+}

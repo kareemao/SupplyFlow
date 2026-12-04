@@ -1,0 +1,2 @@
+vendorId,vendorName,rfqReference,currency,unitPrice,quantity,deliveryCost,incoterm,leadTimeDays,paymentTermsDays,validityDays,warrantyMonths,includesCertificates,certificateCost,spec.valveType,spec.size,spec.pressureClass,spec.material,spec.endConnection,spec.certificates,complianceDocs,conditions
+VND-1002,Northstar Process Equipment,RFQ-2026-00041-X,ZAR,10800,50,4000,DDP Site,35,60,60,12,true,,Gate,DN100,ASME 300,Carbon steel (WCB),Flanged RF,EN 10204 3.1 + API 598 test,"Business registration certificate;Tax compliance evidence","Separate multiple items with semicolons"

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SupplyFlow — Supply Chain Management</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div id="root"></div>
+  <div id="overlay-root"></div>
+  <div class="toasts" id="toasts"></div>
+
+  <!-- identity layer (simulated Entra ID + MSAL-style client) -->
+  <script src="js/crypto.js"></script>
+  <script src="js/mock-entra.js"></script>
+  <script src="js/auth.js"></script>
+  <!-- data + agents (simulated Dataverse + Copilot Studio agents) -->
+  <script src="js/mock-data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/agents.js"></script>
+  <!-- UI -->
+  <script src="js/app.js"></script>
+  <script src="js/views-requester.js"></script>
+  <script src="js/views-buyer.js"></script>
+  <script src="js/views-admin.js"></script>
+  <script src="js/views-catalogue.js"></script>
+  <script src="js/views-reports.js"></script>
+  <script>App.start();</script>
+</body>
+</html>

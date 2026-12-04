@@ -1,0 +1,38 @@
+{
+  "vendorId": "VND-1003",
+  "vendorName": "Vaal Industrial Supplies",
+  "rfqReference": "",
+  "currency": "ZAR",
+  "unitPrice": 9900,
+  "quantity": 50,
+  "deliveryCost": 0,
+  "incoterm": "EXW Germiston",
+  "leadTimeDays": 21,
+  "paymentTermsDays": 30,
+  "validityDays": 7,
+  "warrantyMonths": 12,
+  "includesCertificates": false,
+  "certificateCost": 450,
+  "specs": {
+    "valveType": "Gate",
+    "size": "DN100",
+    "pressureClass": "ASME 300",
+    "material": "Carbon steel (WCB)",
+    "endConnection": "Flanged RF",
+    "certificates": "EN 10204 3.1"
+  },
+  "complianceDocs": [
+    "Business registration certificate",
+    "Tax compliance evidence",
+    "Supplier diversity certificate or declaration",
+    "Bank confirmation letter (≤ 3 months)",
+    "Material test certificates / CoC",
+    "Product data sheet"
+  ],
+  "conditions": [
+    "Prices subject to exchange rate fluctuation",
+    "Subject to prior sale",
+    "EN 10204 3.1 certificates available at R450 per valve (excluded)"
+  ],
+  "notes": "SIMULATED test quotation 1 of 3 — lowest headline price, hidden costs."
+}

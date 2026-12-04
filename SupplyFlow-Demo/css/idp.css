@@ -1,0 +1,49 @@
+/* Mock identity provider — deliberately NOT styled like Microsoft's sign-in page. */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; background: #eef2f6; color: #1b2430; min-height: 100vh; display: flex; flex-direction: column; }
+code { background: #e7edf3; padding: 1px 6px; border-radius: 4px; }
+.idp-banner { background: #2d2f3a; color: #ffd38a; font-size: 12px; letter-spacing: .04em; text-align: center; padding: 8px 12px; }
+.idp-wrap { flex: 1; display: grid; grid-template-columns: minmax(320px, 440px) minmax(260px, 340px); gap: 24px; justify-content: center; align-items: start; padding: 48px 16px; }
+.idp-card, .idp-side { background: #fff; border: 1px solid #d9e1ea; border-radius: 14px; padding: 28px; box-shadow: 0 10px 30px rgba(22, 76, 121, .08); }
+.idp-side { padding: 20px; }
+.idp-side h3 { margin: 0 0 6px; font-size: 15px; }
+.idp-brand { display: flex; gap: 12px; align-items: center; margin-bottom: 20px; }
+.idp-logo { width: 42px; height: 42px; border-radius: 10px; background: repeating-linear-gradient(135deg, #5b4bd1 0 8px, #6c5ce7 8px 16px); color: #fff; font-weight: 800; display: grid; place-items: center; }
+.idp-name { font-weight: 700; font-size: 18px; }
+.idp-sub { font-size: 13px; color: #596979; }
+h2 { font-size: 20px; margin: 4px 0 8px; }
+label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0; }
+input { display: block; width: 100%; margin-top: 6px; padding: 11px 12px; border: 1px solid #b9c6d3; border-radius: 8px; font-size: 15px; }
+input:focus { outline: 2px solid #6c5ce7; border-color: transparent; }
+.btn { display: inline-block; border: 1px solid #b9c6d3; background: #fff; color: #1b2430; border-radius: 8px; padding: 10px 18px; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
+.btn.primary { background: #5b4bd1; border-color: #5b4bd1; color: #fff; }
+.btn.link { border: 0; background: none; color: #5b4bd1; padding: 6px; }
+.idp-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
+.idp-msg { color: #b3261e; font-size: 13px; min-height: 18px; }
+.idp-err { background: #fdecea; border: 1px solid #f3b8b2; border-radius: 10px; padding: 14px; font-size: 14px; }
+.idp-err p { margin: 6px 0 0; word-break: break-word; }
+.idp-tech { margin-top: 14px; font-size: 12px; color: #596979; }
+.idp-tech pre { white-space: pre-wrap; word-break: break-all; background: #f3f5f8; padding: 10px; border-radius: 8px; }
+.muted { color: #596979; font-size: 13px; }
+.tiny { font-size: 11px; margin-top: 18px; word-break: break-all; }
+.center { text-align: center; }
+.acct { display: grid; width: 100%; text-align: left; gap: 2px; padding: 10px 12px; margin: 8px 0; background: #f6f8fb; border: 1px solid #dfe6ee; border-radius: 10px; cursor: pointer; font: inherit; }
+.acct:hover { border-color: #5b4bd1; background: #f3f1ff; }
+.acct-n { font-weight: 700; font-size: 14px; }
+.acct-u { font-size: 12px; color: #596979; }
+.acct-r i { font-style: normal; font-size: 11px; background: #164c79; color: #fff; border-radius: 99px; padding: 1px 8px; margin-right: 4px; }
+.acct-r i.none { background: #9aa7b4; }
+.pick { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; border: 1px solid #dfe6ee; background: #fff; border-radius: 10px; padding: 12px; margin: 10px 0; cursor: pointer; font: inherit; }
+.pick:hover { border-color: #5b4bd1; }
+.pick .av { width: 36px; height: 36px; border-radius: 50%; background: #164c79; color: #fff; display: grid; place-items: center; font-weight: 700; }
+.pick.ghost .av { background: #e7edf3; color: #164c79; }
+.mfa-num { font-size: 56px; font-weight: 800; text-align: center; color: #5b4bd1; margin: 18px 0; letter-spacing: .05em; }
+.phone { border: 8px solid #1b2430; border-radius: 28px; overflow: hidden; max-width: 260px; margin: 0 auto; }
+.phone-top { background: #1b2430; color: #fff; text-align: center; font-size: 12px; padding: 6px; }
+.phone-body { padding: 18px; text-align: center; font-size: 14px; }
+.phone-choices { display: flex; gap: 8px; justify-content: center; margin: 12px 0; }
+.phone-choices .btn { font-size: 18px; padding: 10px 14px; }
+.spinner { width: 36px; height: 36px; border-radius: 50%; border: 4px solid #e2e0fb; border-top-color: #5b4bd1; animation: spin 0.8s linear infinite; margin: 20px auto; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.idp-foot { text-align: center; color: #596979; font-size: 12px; padding: 14px; }
+@media (max-width: 760px) { .idp-wrap { grid-template-columns: 1fr; padding-top: 20px; } }

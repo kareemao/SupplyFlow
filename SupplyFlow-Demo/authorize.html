@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mock Identity Provider — sign in (Entra ID simulation)</title>
+  <link rel="stylesheet" href="css/idp.css">
+</head>
+<body>
+  <div class="idp-banner">SUPPLYFLOW DEMO · MOCK IDENTITY PROVIDER · do not enter real credentials</div>
+  <main class="idp-wrap">
+    <section class="idp-card" id="card" aria-live="polite"></section>
+    <aside class="idp-side" id="side"></aside>
+  </main>
+  <footer class="idp-foot">Tenant: <span id="tenant"></span> · Endpoint: /oauth2/v2.0/authorize (simulated)</footer>
+
+  <script src="js/crypto.js"></script>
+  <script src="js/mock-entra.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const E = window.MockEntra;
+    const $card = document.getElementById('card');
+    const $side = document.getElementById('side');
+    const params = Object.fromEntries(new URLSearchParams(location.search));
+    document.getElementById('tenant').textContent = E.TENANT_DOMAIN + ' (' + E.TENANT_ID + ')';
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    const brand = (sub) => `<div class="idp-brand"><div class="idp-logo">ID</div><div><div class="idp-name">Mock Entra ID</div><div class="idp-sub">${esc(sub || 'Sign in to continue')}</div></div></div>`;
+
+    function renderSide() {
+      const accts = E.demoAccounts();
+      $side.innerHTML = `<h3>Demo accounts</h3>
+        <p class="muted">Every account uses password <code>${E.DEMO_PASSWORD}</code>. Click one to fill the username. Roles come from <b>group → app-role assignments</b>, exactly as in Entra.</p>
+        ${accts.map(a => `<button class="acct" data-upn="${esc(a.upn)}">
+            <span class="acct-n">${esc(a.displayName)}</span>
+            <span class="acct-u">${esc(a.upn)}</span>
+            <span class="acct-r">${a.roles.length ? a.roles.map(r => `<i>${esc(r.replace('Procurement.', ''))}</i>`).join('') : '<i class="none">no app role</i>'}</span>
+          </button>`).join('')}`;
+      $side.querySelectorAll('.acct').forEach(b => b.addEventListener('click', () => {
+        const u = document.getElementById('upn');
+        if (u) { u.value = b.dataset.upn; const p = document.getElementById('pw'); if (p) { p.value = E.DEMO_PASSWORD; p.focus(); } }
+        else showUsername(b.dataset.upn);
+      }));
+    }
+
+    function returnToApp(query) {
+      const url = new URL(params.redirect_uri, location.href);
+      Object.entries(query).forEach(([k, v]) => url.searchParams.set(k, v));
+      location.replace(url.href);
+    }
+
+    function showError(message, { retry = true } = {}) {
+      $card.innerHTML = `${brand('Sign-in error')}
+        <div class="idp-err"><b>Sorry, but we're having trouble signing you in.</b><p>${esc(message)}</p></div>
+        <div class="idp-actions">
+          ${retry ? '<button class="btn primary" id="other">Sign in with a different account</button>' : ''}
+          ${params.redirect_uri ? '<button class="btn" id="back">Return to application</button>' : ''}
+        </div>
+        <details class="idp-tech"><summary>Technical details</summary><pre>${esc(JSON.stringify({ timestamp: new Date().toISOString(), client_id: params.client_id, ...{ message } }, null, 2))}</pre></details>`;
+      const o = document.getElementById('other'); if (o) o.onclick = () => { E.logout(); showUsername(); };
+      const b = document.getElementById('back'); if (b) b.onclick = () => returnToApp({ error: 'access_denied', error_description: message, state: params.state });
+    }
+
+    function showSignedOut() {
+      $card.innerHTML = `${brand('Signed out')}
+        <h2>You signed out of your account</h2>
+        <p class="muted">Your IdP session has ended and the app's token cache was cleared. It's a good idea to close all browser windows.</p>
+        <div class="idp-actions"><a class="btn primary" href="app.html">Sign in again</a></div>`;
+      renderSide();
+    }
+
+    function showPicker(acct) {
+      $card.innerHTML = `${brand('Pick an account')}
+        <p class="muted">You have an active session with the identity provider (single sign-on).</p>
+        <button class="pick" id="cont"><span class="av">${esc(acct.displayName[0])}</span><span><b>${esc(acct.displayName)}</b><br><small>${esc(acct.upn)} · signed in</small></span></button>
+        <button class="pick ghost" id="other"><span class="av">+</span><span>Use another account</span></button>`;
+      document.getElementById('cont').onclick = () => afterPrimaryAuth(acct.oid, acct.amr);
+      document.getElementById('other').onclick = () => { E.logout(); showUsername(); };
+    }
+
+    function showUsername(prefill) {
+      $card.innerHTML = `${brand('Sign in to “SupplyFlow”')}
+        <form id="f" autocomplete="off">
+          <label>Username<input id="upn" type="email" placeholder="someone@supplyflow-demo.test" value="${esc(prefill || '')}" required></label>
+          <label>Password<input id="pw" type="password" placeholder="Password" required></label>
+          <div id="msg" class="idp-msg"></div>
+          <div class="idp-actions"><button class="btn primary" type="submit">Sign in</button></div>
+        </form>
+        <p class="tiny muted">App: SupplyFlow · Client ID ${E.CLIENT_ID}<br>Requested scopes: ${esc(params.scope || '')}</p>`;
+      if (prefill) { document.getElementById('pw').value = E.DEMO_PASSWORD; document.getElementById('pw').focus(); }
+      else document.getElementById('upn').focus();
+      document.getElementById('f').onsubmit = (ev) => {
+        ev.preventDefault();
+        const r = E.authenticate(document.getElementById('upn').value, document.getElementById('pw').value);
+        if (r.error) { document.getElementById('msg').textContent = r.error_description; return; }
+        afterPrimaryAuth(r.oid, ['pwd']);
+      };
+    }
+
+    function afterPrimaryAuth(oid, amr) {
+      const a = E.evaluateAccess(oid);
+      if (a.error) return showError(a.error_description);
+      if (a.mfaRequired && !amr.includes('mfa')) return showMfa(oid, amr);
+      complete(oid, amr);
+    }
+
+    function showMfa(oid, amr) {
+      const ch = E.startMfa();
+      $card.innerHTML = `${brand('Approve sign-in request')}
+        <p>Your organisation's <b>Conditional Access</b> policy requires multi-factor authentication for this role.</p>
+        <div class="mfa-num">${ch.number}</div>
+        <p class="muted">Open your (simulated) Authenticator app on the right and tap the number shown above.</p>
+        <div id="msg" class="idp-msg"></div>`;
+      $side.innerHTML = `<div class="phone"><div class="phone-top">Authenticator (simulated)</div>
+          <div class="phone-body"><b>Are you trying to sign in?</b><p>SupplyFlow<br><small>${esc(E.TENANT_DOMAIN)}</small></p>
+          <p>Enter the number shown to sign in.</p>
+          <div class="phone-choices">${ch.choices.map(n => `<button class="btn" data-n="${n}">${n}</button>`).join('')}</div>
+          <button class="btn link" id="deny">No, it's not me</button></div></div>`;
+      $side.querySelectorAll('[data-n]').forEach(b => b.onclick = () => {
+        if (Number(b.dataset.n) === ch.number) { renderSide(); complete(oid, amr.concat('mfa')); }
+        else { document.getElementById('msg').textContent = 'Numbers did not match. A new request was sent.'; setTimeout(() => showMfa(oid, amr), 900); }
+      });
+      document.getElementById('deny').onclick = () => { renderSide(); showError('AADSTS500121: Authentication failed during strong authentication request (denied by user).'); };
+    }
+
+    function complete(oid, amr) {
+      $card.innerHTML = `${brand('Signing you in…')}<div class="spinner"></div><p class="muted center">Issuing authorization code and redirecting back to the application.</p>`;
+      const code = E.issueCode(oid, params, amr);
+      setTimeout(() => returnToApp({ code, state: params.state, session_state: 'ss-' + Date.now() }), 350);
+    }
+
+    // ---- entry -----------------------------------------------------------
+    renderSide();
+    if (params.signed_out) return showSignedOut();
+    if (!params.client_id) {
+      $card.innerHTML = `${brand('Identity provider')}<p>This page is the simulated <b>/authorize</b> endpoint. Open the application to start a sign-in.</p><div class="idp-actions"><a class="btn primary" href="app.html">Open the application</a></div>`;
+      return;
+    }
+    const v = E.validateAuthorizeRequest(params);
+    if (v.error) return showError(v.error_description, { retry: false });
+    const sso = E.ssoAccount();
+    if (sso && params.prompt !== 'login' && params.prompt !== 'select_account_new') return showPicker(sso);
+    showUsername();
+  })();
+  </script>
+</body>
+</html>
